@@ -1,15 +1,23 @@
 import { Link } from 'react-router'
+import lodgeExterior from '../assets/photos/lodge-exterior.webp'
 import { site } from '../config/site'
 
 export function HomePage() {
   return (
     <>
-      {/*
-        Hero. The gradient is a stand-in until real photos are added;
-        the glass cards need an image behind them to really shine.
-      */}
-      <section className="relative -mt-px flex min-h-[70vh] items-end overflow-hidden bg-gradient-to-b from-sky-500 via-sky-300 to-emerald-700">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pb-10 md:flex-row md:items-end md:justify-between">
+      <section className="relative flex min-h-[70vh] items-end overflow-hidden">
+        <img
+          src={lodgeExterior}
+          alt="Upper Country Lodge exterior: stone and timber lodge under a blue sky with a green lawn"
+          className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
+          fetchPriority="high"
+        />
+        {/* Soft fade at the bottom so the glass cards stay readable */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/35 to-transparent"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pb-10 md:flex-row md:items-end md:justify-between">
           <figure className="glass max-w-xl rounded-2xl p-5 text-center">
             <figcaption className="text-pine mb-2 text-lg font-semibold">
               What Our Guests Are Saying
