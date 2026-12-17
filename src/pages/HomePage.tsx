@@ -3,7 +3,9 @@ import bedroom from '../assets/photos/bedroom.webp'
 import livingRoom from '../assets/photos/living-room.webp'
 import lodgeExterior from '../assets/photos/lodge-exterior.webp'
 import loft from '../assets/photos/loft.webp'
+import { TestimonialCarousel } from '../components/TestimonialCarousel'
 import { site } from '../config/site'
+import { testimonials } from '../data/testimonials'
 
 const roomPhotos = [
   {
@@ -49,24 +51,21 @@ export function HomePage() {
         {/* Phones: cards overlap the photo's bottom edge. Desktop: they sit on the photo */}
         <div className="relative -mt-20 px-4 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
           <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-end md:justify-between md:pb-10">
-            <figure className="glass-dark max-w-xl rounded-2xl p-5 text-center">
-              <figcaption className="text-cream mb-2 text-sm font-semibold tracking-[0.2em] uppercase [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]">
-                What Our Guests Are Saying
-                <span
-                  aria-hidden="true"
-                  className="bg-sage mx-auto mt-2 block h-0.5 w-12 rounded-full"
-                />
-              </figcaption>
-              <blockquote className="text-base text-white/95 italic md:text-lg">
-                &ldquo;The Upper Country Lodge was a perfect fit for our family reunion! Super easy
-                to book, and great communication throughout. We&rsquo;ll be back for sure!&rdquo;
-              </blockquote>
-            </figure>
+            <TestimonialCarousel testimonials={testimonials} />
+            {/* Same dark glass as the testimonial, with a sage edge and arrow so it reads as a button */}
             <Link
               to="/contact"
-              className="bg-sage text-ink md:glass self-center rounded-2xl px-6 py-3 text-xl font-medium shadow-lg transition-transform hover:scale-[1.03] md:self-end"
+              className="glass-dark text-cream group border-sage/70! hover:border-sage! ease-smooth flex items-center gap-3 self-center rounded-2xl px-6 py-3 text-lg font-semibold transition-all duration-300 hover:-translate-y-0.5 md:self-end"
             >
               Get Notified When We Open
+              <svg
+                viewBox="0 0 20 20"
+                className="text-sage ease-smooth h-5 w-5 transition-transform duration-300 group-hover:translate-x-1"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M10.3 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L13.6 11H4a1 1 0 1 1 0-2h9.6l-3.3-3.3a1 1 0 0 1 0-1.4z" />
+              </svg>
             </Link>
           </div>
         </div>
