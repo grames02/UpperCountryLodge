@@ -20,7 +20,8 @@ export function Layout() {
         Skip to content
       </a>
       <Header />
-      <main id="main" className="flex-1">
+      {/* Top padding matches the fixed header's full (unscrolled) height */}
+      <main id="main" className="flex-1 pt-16 md:pt-[10.5rem]">
         <Outlet />
       </main>
       <Footer />
