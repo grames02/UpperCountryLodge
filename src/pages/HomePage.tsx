@@ -18,11 +18,15 @@ export function HomePage() {
           aria-hidden="true"
         />
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 pb-10 md:flex-row md:items-end md:justify-between">
-          <figure className="glass max-w-xl rounded-2xl p-5 text-center">
-            <figcaption className="text-pine mb-2 text-lg font-semibold">
+          <figure className="glass-dark max-w-xl rounded-2xl p-5 text-center">
+            <figcaption className="text-cream mb-2 text-sm font-semibold tracking-[0.2em] uppercase [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]">
               What Our Guests Are Saying
+              <span
+                aria-hidden="true"
+                className="bg-sage mx-auto mt-2 block h-0.5 w-12 rounded-full"
+              />
             </figcaption>
-            <blockquote className="text-ink text-base italic md:text-lg">
+            <blockquote className="text-base text-white/95 italic md:text-lg">
               &ldquo;The Upper Country Lodge was a perfect fit for our family reunion! Super easy to
               book, and great communication throughout. We&rsquo;ll be back for sure!&rdquo;
             </blockquote>
