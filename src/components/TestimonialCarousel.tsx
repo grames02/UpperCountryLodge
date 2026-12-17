@@ -46,7 +46,7 @@ export function TestimonialCarousel({ testimonials, interval = 7000 }: Testimoni
     <section
       aria-roledescription="carousel"
       aria-label="What our guests are saying"
-      className="glass-dark w-full max-w-xl rounded-2xl p-5 text-center"
+      className="glass-dark w-full max-w-xl rounded-2xl px-6 py-4 text-center lg:max-w-[46rem]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -86,7 +86,7 @@ export function TestimonialCarousel({ testimonials, interval = 7000 }: Testimoni
       </div>
 
       {count > 1 && (
-        <div className="mt-3 flex items-center justify-center gap-2">
+        <div className="mt-2 flex items-center justify-center gap-2">
           <button
             type="button"
             className={arrowClass}

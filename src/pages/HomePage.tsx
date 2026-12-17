@@ -48,14 +48,14 @@ export function HomePage() {
           />
         </div>
 
-        {/* Phones: cards overlap the photo's bottom edge. Desktop: they sit on the photo */}
-        <div className="relative -mt-20 px-4 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
-          <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-end md:justify-between md:pb-10">
+        {/* Phones and tablets: cards overlap the photo’s bottom edge. Laptops and up: they sit on the photo */}
+        <div className="relative -mt-20 px-4 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-end md:justify-between lg:max-w-7xl lg:pb-10">
             <TestimonialCarousel testimonials={testimonials} />
             {/* Same dark glass as the testimonial, with a sage edge and arrow so it reads as a button */}
             <Link
               to="/contact"
-              className="glass-dark text-cream group border-sage/70! hover:border-sage! ease-smooth flex items-center gap-3 self-center rounded-2xl px-6 py-3 text-lg font-semibold transition-all duration-300 hover:-translate-y-0.5 md:self-end"
+              className="glass-dark text-cream group border-sage/70! hover:border-sage! ease-smooth flex shrink-0 items-center gap-3 self-center rounded-2xl px-6 py-3 text-lg font-semibold whitespace-nowrap transition-all duration-300 hover:-translate-y-0.5 md:self-end"
             >
               Get Notified When We Open
               <svg
