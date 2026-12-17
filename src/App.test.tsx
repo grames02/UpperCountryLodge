@@ -28,6 +28,15 @@ describe('App routing', () => {
     expect(screen.getByText(/Package 1: Entire Lodge/)).toBeInTheDocument()
   })
 
+  it('opens an FAQ answer when its question is clicked', async () => {
+    renderAt('/faq')
+    const question = screen.getByText('Are pets allowed?')
+    const details = question.closest('details')!
+    expect(details).not.toHaveAttribute('open')
+    await userEvent.click(question)
+    expect(details).toHaveAttribute('open')
+  })
+
   it('shows a not-found page for unknown routes', () => {
     renderAt('/does-not-exist')
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
