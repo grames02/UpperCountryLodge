@@ -37,6 +37,9 @@
 @layer base {
   html {
     @apply bg-bark text-ink font-sans antialiased;
+    /* Always reserve the scrollbar's space, so centered content doesn't
+       shift sideways between long (scrolling) and short pages */
+    scrollbar-gutter: stable;
   }
 
   :focus-visible {
