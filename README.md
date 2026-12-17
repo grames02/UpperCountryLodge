@@ -6,14 +6,14 @@ I'm building it as a real site for my family and as a portfolio project. The com
 
 ## Tech stack
 
-| Area      | Choice                                                      |
-| --------- | ----------------------------------------------------------- |
-| Front end | React 19, TypeScript, Vite                                  |
-| Routing   | React Router                                                |
-| Styling   | Tailwind CSS v4 (custom theme and "liquid glass" utilities) |
-| Backend   | Supabase (Postgres, auth, Row Level Security). Planned.     |
-| Testing   | Vitest + React Testing Library                              |
-| Quality   | oxlint, Prettier, GitHub Actions CI on every push and PR    |
+| Area      | Choice                                                       |
+| --------- | ------------------------------------------------------------ |
+| Front end | React 19, TypeScript, Vite                                   |
+| Routing   | React Router                                                 |
+| Styling   | Tailwind CSS v4 (custom theme and "liquid glass" utilities)  |
+| Backend   | Supabase (Postgres, auth, Row Level Security, Edge Function) |
+| Testing   | Vitest + React Testing Library                               |
+| Quality   | oxlint, Prettier, GitHub Actions CI on every push and PR     |
 
 ## Design
 
@@ -28,10 +28,10 @@ The palette (cream, sage, bark brown, pine green) comes from the mockups. The he
 ## Roadmap
 
 - [x] Project setup, theme, layout, and page routing
-- [ ] Real photography (optimized, responsive images)
-- [ ] Our Story, FAQ, and Contact content
-- [ ] "Notify me when we open" sign-up form (Supabase)
-- [ ] Admin dashboard: login for the admin only, and only the admin can add users
+- [x] Real photography (optimized WebP, HEIC support)
+- [ ] Our Story, FAQ, and Contact content (placeholder text in place)
+- [x] "Notify me when we open" sign-up form (Supabase)
+- [x] Admin area: team login, sign-up list with CSV export, and admin-only user management ([setup guide](docs/supabase-setup.md))
 - [ ] Booking calendar with availability rules for overlapping packages (after construction is finished)
 - [ ] Deploy and move uppercountrylodge.com off WordPress
 

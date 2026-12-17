@@ -1,11 +1,15 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { Layout } from './components/layout/Layout'
-import { HomePage } from './pages/HomePage'
-import { PackagesPage } from './pages/PackagesPage'
 import { ContactPage } from './pages/ContactPage'
 import { FaqPage } from './pages/FaqPage'
+import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OurStoryPage } from './pages/OurStoryPage'
+import { PackagesPage } from './pages/PackagesPage'
+
+// Separate bundle: only downloaded when someone visits /admin
+const AdminApp = lazy(() => import('./features/admin/AdminApp'))
 
 export default function App() {
   return (
@@ -18,6 +22,14 @@ export default function App() {
         <Route path="contact" element={<ContactPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+      <Route
+        path="admin/*"
+        element={
+          <Suspense fallback={<p className="text-cream p-8 text-center">Loading…</p>}>
+            <AdminApp />
+          </Suspense>
+        }
+      />
     </Routes>
   )
 }
