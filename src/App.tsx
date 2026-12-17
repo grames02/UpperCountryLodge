@@ -2,7 +2,10 @@ import { Route, Routes } from 'react-router'
 import { Layout } from './components/layout/Layout'
 import { HomePage } from './pages/HomePage'
 import { PackagesPage } from './pages/PackagesPage'
-import { ContactPage, FaqPage, NotFoundPage, OurStoryPage } from './pages/SimplePages'
+import { ContactPage } from './pages/ContactPage'
+import { FaqPage } from './pages/FaqPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { OurStoryPage } from './pages/OurStoryPage'
 
 export default function App() {
   return (
