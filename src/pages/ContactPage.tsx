@@ -1,5 +1,7 @@
 import { PageSection } from '../components/PageSection'
 import { site } from '../config/site'
+import { NotifySignupForm } from '../features/signup/NotifySignupForm'
+import { isSupabaseConfigured } from '../lib/supabase'
 
 // TODO: placeholder details. Add real contact info before launch.
 const details = [
@@ -25,10 +27,14 @@ export function ContactPage() {
         ))}
       </dl>
 
-      <div className="border-sage rounded-xl border-2 border-dashed p-6 text-center">
-        <h2 className="text-pine text-xl font-semibold">Get notified when we open</h2>
-        <p className="text-base">The sign-up form is coming soon.</p>
-      </div>
+      {isSupabaseConfigured ? (
+        <NotifySignupForm />
+      ) : (
+        <div className="border-sage rounded-xl border-2 border-dashed p-6 text-center">
+          <h2 className="text-pine text-xl font-semibold">Get notified when we open</h2>
+          <p className="text-base">The sign-up form is coming soon.</p>
+        </div>
+      )}
 
       <h2 className="text-pine pt-2 text-2xl font-semibold">Planning a group stay?</h2>
       <p>
