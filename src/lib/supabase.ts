@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-export type TeamRole = 'admin' | 'member'
+export type TeamRole = 'owner' | 'admin' | 'member'
 
 export interface Profile {
   id: string

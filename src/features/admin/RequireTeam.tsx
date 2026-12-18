@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import { canManageTeam } from './permissions'
 
 interface RequireTeamProps {
   children: ReactNode
@@ -30,7 +31,7 @@ export function RequireTeam({ children, adminOnly = false }: RequireTeamProps) {
       </p>
     )
   }
-  if (adminOnly && profile.role !== 'admin') {
+  if (adminOnly && !canManageTeam(profile.role)) {
     return <Navigate to="/admin" replace />
   }
   return children
