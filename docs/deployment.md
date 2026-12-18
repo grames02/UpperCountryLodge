@@ -1,6 +1,6 @@
 # Deployment
 
-The site is a static Vite build hosted on **Cloudflare Pages** (free tier, commercial use allowed). Every push to `main` deploys to production; every other branch gets its own preview URL.
+The site is a static Vite build hosted on **Cloudflare Workers** static assets (free tier, commercial use allowed). Every push to `main` deploys to production; other branches get preview URLs.
 
 ## What's in `public/`
 
@@ -12,30 +12,33 @@ Vite copies these into `dist/` as-is:
 | `robots.txt`  | Asks search engines not to crawl `/admin`.                                                                                          |
 | `favicon.svg` | The three-pine mark.                                                                                                                |
 
-There is no `404.html`, so Cloudflare Pages treats the site as a single-page app and serves `index.html` for any path. That makes deep links like `/faq` or `/admin/team` work on refresh, and React Router shows the "page not found" screen for unknown paths.
+`wrangler.jsonc` sets `not_found_handling` to `single-page-application`, so Cloudflare serves `index.html` for any path that isn't a file. That makes deep links like `/faq` or `/admin/team` work on refresh, and React Router shows the "page not found" screen for unknown paths.
 
 The CSP allows only this site, `https://*.supabase.co` (data), and `https://challenges.cloudflare.com` (Turnstile). If a new third-party service is added, it must be added to `_headers` too, or the browser will block it.
 
-## 1. Create the Pages project
+## 1. The Workers project
 
-1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → pick `UpperCountryLodge`.
+The site is deployed as a Cloudflare **Worker with static assets**, connected to this GitHub repo (Workers Builds). `wrangler.jsonc` in the repo tells it to serve `dist/` and fall back to `index.html`.
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → pick `UpperCountryLodge`.
 2. Build settings:
-   - Framework preset: **Vite** (or None)
    - Build command: `npm run build`
-   - Build output directory: `dist`
+   - Deploy command: `npx wrangler deploy`
    - Node version comes from `.node-version` (24).
-3. Environment variables (Production **and** Preview):
+3. Build variables: the Worker → **Settings** → **Build** → **Variables and secrets**. Add these as plain text (not the runtime "Variables and Secrets" section higher up, which the build can't see):
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
    - `VITE_TURNSTILE_SITE_KEY`
 
    These are public values baked into the browser bundle. **Never** add the Supabase secret/service-role key or the Turnstile secret here.
 
-4. Deploy, then open the `*.pages.dev` URL.
+4. Re-run the build (**Deployments** → **Retry build**, or push a commit). Vite only reads these values at build time.
 
-## 2. Test on `pages.dev`
+## 2. Test on `workers.dev`
 
-1. Cloudflare → **Turnstile** → the site widget → **Hostnames** → add `<project>.pages.dev`.
+The site is live at `https://uppercountrylodge.grames02.workers.dev`.
+
+1. Cloudflare → **Turnstile** → the site widget → **Hostnames** → add `uppercountrylodge.grames02.workers.dev`.
 2. Check: every page loads, refreshing `/faq` works, the Contact sign-up succeeds, and `/admin` login works.
 3. Open DevTools → Console and confirm there are no "Content Security Policy" errors.
 
@@ -45,7 +48,7 @@ The domain is registered through Network Solutions (WorldNIC nameservers) and cu
 
 1. Cloudflare → **Add a domain** → `uppercountrylodge.com` → Free plan. Cloudflare will show two nameservers.
 2. Network Solutions → the domain → **Nameservers** → replace the WorldNIC ones with Cloudflare's. This can take a few hours.
-3. Once the domain is active in Cloudflare: Pages project → **Custom domains** → add `uppercountrylodge.com` and `www.uppercountrylodge.com`. Cloudflare creates the DNS records and the HTTPS certificate.
+3. Once the domain is active in Cloudflare: the Worker → **Settings** → **Domains & Routes** → **Add** → **Custom domain** → add `uppercountrylodge.com` and `www.uppercountrylodge.com`. Cloudflare creates the DNS records and the HTTPS certificate.
 4. Optional: add a redirect rule so `www` goes to the bare domain.
 
 ## 4. Finish up
@@ -58,7 +61,7 @@ The domain is registered through Network Solutions (WorldNIC nameservers) and cu
 
 ```sh
 npm run build
-npx wrangler pages dev dist
+npx wrangler dev
 ```
 
 Wrangler applies `_headers` and the SPA fallback the same way Cloudflare does.
