@@ -26,9 +26,16 @@ Using the CLI (from the project folder):
 
 ```bash
 npx supabase login            # opens your browser once
-npx supabase link             # pick the upper-country-lodge project
-npx supabase db push          # runs supabase/migrations/*.sql
-npx supabase functions deploy manage-users
+npx supabase link                     # pick the upper-country-lodge project
+npx supabase db push --remote         # runs supabase/migrations/*.sql
+npx supabase functions deploy manage-users --remote=<project-ref>
+```
+
+`--remote` matters: without it, newer CLI versions target a local Docker database instead of your hosted project. The project ref is the ID in your project URL (`https://<project-ref>.supabase.co`).
+
+```bash
+# Preview what db push would change first, if you like:
+npx supabase db push --remote --dry-run
 ```
 
 No CLI? Paste `supabase/migrations/20261217000000_initial_schema.sql` into **SQL Editor → New query → Run**, and create the function under **Edge Functions → Deploy a new function** with the contents of `supabase/functions/manage-users/index.ts`.
