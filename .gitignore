@@ -6,6 +6,7 @@
 *.pem
 *.key
 supabase/.temp/
+.wrangler/
 supabase/.branches/
 supabase/.env
 
