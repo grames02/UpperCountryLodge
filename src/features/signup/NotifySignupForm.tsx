@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { FormField } from '../../components/FormField'
+import { Turnstile } from '../../components/Turnstile'
+import { turnstileSiteKey } from '../../lib/env'
 import { submitSignup, type SignupResult } from './api'
 import { validateSignup, type SignupErrors, type SignupInput } from './validation'
 
@@ -13,15 +15,23 @@ type Status =
 
 interface NotifySignupFormProps {
   /** Injectable for tests; defaults to the real Supabase call. */
-  submit?: (input: SignupInput) => Promise<SignupResult>
+  submit?: (input: SignupInput, turnstileToken: string) => Promise<SignupResult>
+  /** Cloudflare Turnstile site key. */
+  siteKey?: string
 }
 
-export function NotifySignupForm({ submit = submitSignup }: NotifySignupFormProps) {
+export function NotifySignupForm({
+  submit = submitSignup,
+  siteKey = turnstileSiteKey,
+}: NotifySignupFormProps) {
   const [values, setValues] = useState<SignupInput>(empty)
   const [errors, setErrors] = useState<SignupErrors>({})
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   // Honeypot: hidden from people, but simple spam bots fill in every field
   const [website, setWebsite] = useState('')
+  // Turnstile tokens are single-use; bump the key to remount the widget for a new one
+  const [token, setToken] = useState<string | null>(null)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const update = (field: keyof SignupInput) => (value: string) => {
     setValues((v) => ({ ...v, [field]: value }))
@@ -37,10 +47,14 @@ export function NotifySignupForm({ submit = submitSignup }: NotifySignupFormProp
     const found = validateSignup(values)
     setErrors(found)
     if (Object.keys(found).length > 0) return
+    if (!token) {
+      setStatus({ kind: 'error', message: 'Just a moment, we’re checking you’re not a robot.' })
+      return
+    }
 
     setStatus({ kind: 'submitting' })
     try {
-      const result = await submit(values)
+      const result = await submit(values, token)
       setStatus({ kind: 'done', result })
       setValues(empty)
     } catch (err) {
@@ -48,6 +62,8 @@ export function NotifySignupForm({ submit = submitSignup }: NotifySignupFormProp
         kind: 'error',
         message: err instanceof Error ? err.message : 'Please try again.',
       })
+      setToken(null)
+      setCaptchaKey((k) => k + 1)
     }
   }
 
@@ -129,6 +145,8 @@ export function NotifySignupForm({ submit = submitSignup }: NotifySignupFormProp
           />
         </label>
       </div>
+
+      {siteKey && <Turnstile key={captchaKey} siteKey={siteKey} onToken={setToken} />}
 
       {status.kind === 'error' && (
         <p role="alert" className="text-center text-sm font-medium text-red-700">
