@@ -1,3 +1,4 @@
+import { invokeFunction } from '../../lib/functions'
 import { supabase, type InterestSignup, type Profile, type TeamRole } from '../../lib/supabase'
 
 function client() {
@@ -35,16 +36,9 @@ export interface NewTeamMember {
   role: TeamRole
 }
 
-/** Calls the manage-users Edge Function, which checks the caller is an admin. */
+/** Calls the manage-users Edge Function, which checks the caller's role. */
 async function manageUsers(body: Record<string, unknown>): Promise<void> {
-  const { data, error } = await client().functions.invoke('manage-users', { body })
-  if (error) {
-    // The function returns { error: "..." } with a 4xx status; surface that message
-    const context = (error as { context?: Response }).context
-    const details = context ? await context.json().catch(() => null) : null
-    throw new Error(details?.error ?? 'Request failed.')
-  }
-  if (data?.error) throw new Error(data.error)
+  await invokeFunction('manage-users', body, 'Request failed.')
 }
 
 export function createTeamMember(member: NewTeamMember) {

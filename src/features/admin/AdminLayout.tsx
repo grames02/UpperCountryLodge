@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { site } from '../../config/site'
 import { useAuth } from '../auth/authContext'
+import { canManageTeam } from './permissions'
 
 function tabClass({ isActive }: { isActive: boolean }) {
   return `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -28,7 +29,7 @@ export function AdminLayout() {
               <NavLink to="/admin" end className={tabClass}>
                 Sign-ups
               </NavLink>
-              {profile.role === 'admin' && (
+              {canManageTeam(profile.role) && (
                 <NavLink to="/admin/team" className={tabClass}>
                   Team
                 </NavLink>

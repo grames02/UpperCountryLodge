@@ -66,6 +66,11 @@ describe('RequireTeam', () => {
     expect(screen.getByText('Dashboard')).toBeInTheDocument()
   })
 
+  it('lets the owner into admin-only pages', () => {
+    renderGuarded({ session, profile: { ...member, role: 'owner' } }, true)
+    expect(screen.getByText('Secret team page')).toBeInTheDocument()
+  })
+
   it('lets admins into admin-only pages', () => {
     renderGuarded({ session, profile: { ...member, role: 'admin' } }, true)
     expect(screen.getByText('Secret team page')).toBeInTheDocument()

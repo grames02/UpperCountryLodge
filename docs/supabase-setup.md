@@ -26,26 +26,56 @@ Using the CLI (from the project folder):
 
 ```bash
 npx supabase login            # opens your browser once
-npx supabase link             # pick the upper-country-lodge project
-npx supabase db push          # runs supabase/migrations/*.sql
-npx supabase functions deploy manage-users
+npx supabase link                     # pick the upper-country-lodge project
+npx supabase db push --remote         # runs supabase/migrations/*.sql
+npx supabase functions deploy manage-users --remote=<project-ref>
+npx supabase functions deploy submit-signup --no-verify-jwt --remote=<project-ref>
 ```
 
-No CLI? Paste `supabase/migrations/20261217000000_initial_schema.sql` into **SQL Editor → New query → Run**, and create the function under **Edge Functions → Deploy a new function** with the contents of `supabase/functions/manage-users/index.ts`.
+`submit-signup` uses `--no-verify-jwt` because logged-out visitors call it; it checks a CAPTCHA token instead.
 
-## 5. Make yourself the first admin
+`--remote` matters: without it, newer CLI versions target a local Docker database instead of your hosted project. The project ref is the ID in your project URL (`https://<project-ref>.supabase.co`).
+
+```bash
+# Preview what db push would change first, if you like:
+npx supabase db push --remote --dry-run
+```
+
+No CLI? Paste each file in `supabase/migrations/` (in filename order) into **SQL Editor → New query → Run**, and create each function in `supabase/functions/` under **Edge Functions → Deploy a new function**.
+
+## 5. Make yourself the owner
 
 1. **Authentication → Users → Add user → Create new user**: enter your email and a strong password, and check **Auto Confirm User**.
 2. **SQL Editor**, run (with your email):
 
    ```sql
    insert into public.profiles (id, email, role)
-   select id, email, 'admin' from auth.users where email = 'you@example.com';
+   select id, email, 'owner' from auth.users where email = 'you@example.com';
    ```
+
+   There can only be one owner. (Projects set up before the owner role existed had their first admin promoted to owner automatically.)
 
 3. Go to `http://localhost:5173/admin` and sign in.
 
 From then on, add family members from the **Team** page. Give them a temporary password; they can change it under **Account**.
+
+## 5b. Turn on the CAPTCHA (Cloudflare Turnstile)
+
+Sign-ups go through the `submit-signup` function, which checks a [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) token (free, and usually invisible to visitors). Until real keys are set, Cloudflare's **test keys** are used and every check passes, so **do this before launch**:
+
+1. In the Cloudflare dashboard, **Turnstile → Add widget**. Add the hostnames `uppercountrylodge.com` and `localhost`, and pick **Managed** mode.
+2. Put the **site key** in `.env.local` (and later in the hosting provider's env settings):
+   ```
+   VITE_TURNSTILE_SITE_KEY=0x...
+   ```
+3. Set the **secret key** on Supabase (never in the website or the repo):
+   ```bash
+   npx supabase secrets set TURNSTILE_SECRET_KEY=0x... --remote=<project-ref>
+   ```
+
+## 5c. Password minimum
+
+**Authentication → Providers → Email**: set the minimum password length to **10**, to match the site.
 
 ## 6. Keep the project from pausing
 
@@ -58,10 +88,11 @@ Then run it once by hand from the **Actions** tab to check it works.
 
 ## How access is enforced
 
-| Who                    | Can do                                             |
-| ---------------------- | -------------------------------------------------- |
-| Anyone                 | Add themselves to `interest_signups` (insert only) |
-| Team member (`member`) | Read and remove sign-ups, change own password      |
-| Admin (`admin`)        | Everything above, plus add and remove team members |
+| Who                       | Can do                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| Anyone                    | Sign up through `submit-signup`, after passing the CAPTCHA. No direct table access. |
+| Member (`member`)         | Read and remove sign-ups, change own password                                       |
+| Admin (`admin`)           | Everything above, plus add and remove **members**                                   |
+| Owner (`owner`, one only) | Everything above, plus add and remove **admins**. Can't be removed.                 |
 
-These rules live in the database (Row Level Security) and in the `manage-users` Edge Function, not just in the website, so they hold even if someone calls the API directly.
+These rules live in the database (grants and Row Level Security) and in the Edge Functions, not just in the website, so they hold even if someone calls the API directly.

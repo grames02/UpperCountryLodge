@@ -3,6 +3,7 @@ import { FormField } from '../../components/FormField'
 import { useAuth } from '../auth/authContext'
 import { AdminCard } from './AdminLayout'
 import { changePassword } from './api'
+import { roleLabels } from './permissions'
 
 const MIN_PASSWORD_LENGTH = 10
 
@@ -43,8 +44,7 @@ export function AccountPage() {
     <div className="mx-auto max-w-md">
       <AdminCard title="Your account">
         <p className="text-ink/70 mb-4">
-          Signed in as <strong>{profile?.email}</strong> (
-          {profile?.role === 'admin' ? 'Admin' : 'Member'})
+          Signed in as <strong>{profile?.email}</strong> ({profile ? roleLabels[profile.role] : ''})
         </p>
         <form onSubmit={onSubmit} className="space-y-4">
           <FormField

@@ -1,8 +1,13 @@
-// manage-users: lets an admin add or remove team members.
+// manage-users: lets the owner and admins add or remove team members.
 //
 // Creating and deleting logins needs the service role key, which must never
 // reach the browser, so this runs on Supabase's servers. Every request is
-// checked: the caller must be logged in AND have the 'admin' role.
+// checked: the caller must be logged in AND be an owner or admin.
+//
+// Who can manage whom:
+//   owner  -> can add/remove admins and members
+//   admin  -> can add/remove members only
+//   nobody -> can create an owner or remove the owner
 //
 // POST { action: 'create', email, password, fullName?, role? }
 // POST { action: 'delete', userId }
@@ -43,13 +48,17 @@ Deno.serve(async (req) => {
   if (userError || !userData.user) return json({ error: 'Not logged in' }, 401)
   const caller = userData.user
 
-  // 2. Are they an admin?
+  // 2. Are they an owner or admin?
   const { data: callerProfile } = await admin
     .from('profiles')
     .select('role')
     .eq('id', caller.id)
     .maybeSingle()
-  if (callerProfile?.role !== 'admin') return json({ error: 'Admins only' }, 403)
+  const callerRole = callerProfile?.role as string | undefined
+  if (callerRole !== 'owner' && callerRole !== 'admin') {
+    return json({ error: 'Admins only' }, 403)
+  }
+  const isOwner = callerRole === 'owner'
 
   let body: Record<string, unknown>
   try {
@@ -65,7 +74,11 @@ Deno.serve(async (req) => {
       .toLowerCase()
     const password = String(body.password ?? '')
     const fullName = body.fullName ? String(body.fullName).trim().slice(0, 100) : null
+    if (body.role === 'owner') return json({ error: 'There can only be one owner' }, 403)
     const role = body.role === 'admin' ? 'admin' : 'member'
+    if (role === 'admin' && !isOwner) {
+      return json({ error: 'Only the owner can add admins' }, 403)
+    }
 
     if (!EMAIL_PATTERN.test(email)) return json({ error: 'Enter a valid email address' }, 400)
     if (password.length < MIN_PASSWORD_LENGTH) {
@@ -100,6 +113,18 @@ Deno.serve(async (req) => {
     const userId = String(body.userId ?? '')
     if (!userId) return json({ error: 'Missing userId' }, 400)
     if (userId === caller.id) return json({ error: "You can't remove yourself" }, 400)
+
+    const { data: target } = await admin
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle()
+    const targetRole = target?.role as string | undefined
+    if (targetRole === 'owner') return json({ error: "The owner can't be removed" }, 403)
+    // Only the owner may remove admins, or logins that aren't on the team at all
+    if (targetRole !== 'member' && !isOwner) {
+      return json({ error: 'Only the owner can remove admins' }, 403)
+    }
 
     // Deleting the auth user cascades to their profile row
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId)

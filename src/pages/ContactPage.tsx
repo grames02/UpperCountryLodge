@@ -1,7 +1,12 @@
 import { PageSection } from '../components/PageSection'
 import { site } from '../config/site'
-import { NotifySignupForm } from '../features/signup/NotifySignupForm'
-import { isSupabaseConfigured } from '../lib/supabase'
+import { lazy, Suspense } from 'react'
+import { isSupabaseConfigured, turnstileSiteKey } from '../lib/env'
+
+// Loaded on demand, so the Supabase library isn't in the main bundle
+const NotifySignupForm = lazy(() =>
+  import('../features/signup/NotifySignupForm').then((m) => ({ default: m.NotifySignupForm })),
+)
 
 // TODO: placeholder details. Add real contact info before launch.
 const details = [
@@ -27,8 +32,10 @@ export function ContactPage() {
         ))}
       </dl>
 
-      {isSupabaseConfigured ? (
-        <NotifySignupForm />
+      {isSupabaseConfigured && turnstileSiteKey ? (
+        <Suspense fallback={<div className="border-sage min-h-96 rounded-xl border-2" />}>
+          <NotifySignupForm />
+        </Suspense>
       ) : (
         <div className="border-sage rounded-xl border-2 border-dashed p-6 text-center">
           <h2 className="text-pine text-xl font-semibold">Get notified when we open</h2>
